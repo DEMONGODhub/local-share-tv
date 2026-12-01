@@ -33,25 +33,26 @@ import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 
-private val Scheme = darkColorScheme(
-    primary = Color(0xFFF7A600), onPrimary = Color(0xFF2A1C00),
-    primaryContainer = Color(0xFF4A3300), onPrimaryContainer = Color(0xFFFFDDA0),
-    secondary = Color(0xFFFF7A45), onSecondary = Color(0xFF2A0E00),
-    background = Color(0xFF17140F), onBackground = Color(0xFFF6EFE2),
-    surface = Color(0xFF211C14), onSurface = Color(0xFFF6EFE2),
-    surfaceVariant = Color(0xFF2B2419), onSurfaceVariant = Color(0xFFA39982),
-    outline = Color(0xFF3A3122), error = Color(0xFFF0745F), onError = Color(0xFF2A0A05),
+// Onyx and yellow, the same look as the phone app.
+private fun scheme(a: Color) = darkColorScheme(
+    primary = a, onPrimary = Color(0xFF14110A),
+    primaryContainer = androidx.compose.ui.graphics.lerp(Color(0xFF19191B), a, .18f), onPrimaryContainer = androidx.compose.ui.graphics.lerp(a, Color.White, .4f),
+    secondary = a, onSecondary = Color(0xFF000000),
+    background = Color(0xFF0C0C0D), onBackground = Color(0xFFF2F2F0),
+    surface = Color(0xFF19191B), onSurface = Color(0xFFF2F2F0),
+    surfaceVariant = Color(0xFF222225), onSurfaceVariant = Color(0xFF9B9BA2),
+    outline = Color(0xFF38383D), error = Color(0xFFF0745F), onError = Color(0xFF2A0A05),
 )
 
 /** A TV is always viewed in the dark, from a distance, so there is only the dark amber palette. */
 @Composable
-fun TvTheme(content: @Composable () -> Unit) = MaterialTheme(colorScheme = Scheme, content = content)
+fun TvTheme(accent: Color = Color(0xFFFFD60A), content: @Composable () -> Unit) = MaterialTheme(colorScheme = scheme(accent), content = content)
 
 /** Something you can reach with the remote: it grows and gets an amber ring while focused. */
 @Composable
 fun FocusCard(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    val scale by animateFloatAsState(if (focused) 1.06f else 1f, label = "focusScale")
+    val scale by animateFloatAsState(if (focused) 1.07f else 1f, androidx.compose.animation.core.spring(dampingRatio = 0.55f, stiffness = 380f), label = "focusScale")
     val shape = RoundedCornerShape(16.dp)
     Box(
         modifier

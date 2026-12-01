@@ -48,6 +48,9 @@ class Api(val base: String, private val password: String, private val deviceId: 
     fun fileUrl(path: String) = "$base/api/file?path=${enc(path)}"
     fun thumbUrl(path: String) = "$base/api/thumb?path=${enc(path)}&w=480"
 
+    /** "ls_token=…" for the built-in browser, so chat and games open already signed in. */
+    fun sessionCookie() = cookie
+
     fun login() {
         val body = FormBody.Builder().add("name", "LocalShare TV").add("password", password).add("device", deviceId).build()
         try {
@@ -71,6 +74,13 @@ class Api(val base: String, private val password: String, private val deviceId: 
             throw ApiException("Cannot reach the phone. Is sharing on and on the same Wi-Fi?")
         }
     }
+
+    /** True while the phone is sharing its screen (the LocalShare app, v2.9 and newer). */
+    fun isLive(): Boolean = try {
+        client.newCall(Request.Builder().url("$base/api/info").build()).execute().use { r ->
+            r.isSuccessful && JSONObject(r.body?.string() ?: "{}").optBoolean("live", false)
+        }
+    } catch (e: Exception) { false }
 
     fun list(path: String, retry: Boolean = true): List<Entry> {
         val req = Request.Builder().url("$base/api/list?path=${enc(path)}").build()

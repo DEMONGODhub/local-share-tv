@@ -1,5 +1,6 @@
 package com.localshare.tv
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -8,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontWeight
@@ -28,7 +30,14 @@ fun HomeScreen(st: UiState, actions: TvActions) {
 
     Row(Modifier.fillMaxSize().padding(horizontal = 56.dp, vertical = 40.dp), horizontalArrangement = Arrangement.spacedBy(56.dp)) {
         Column(Modifier.weight(1.35f), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            Text("LocalShare TV", fontSize = 44.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Surface(color = MaterialTheme.colorScheme.primary, shape = MaterialTheme.shapes.large, modifier = Modifier.size(56.dp)) {
+                    Box(contentAlignment = Alignment.Center) {
+                        com.localshare.tv.ui.LogoMark(36.dp, MaterialTheme.colorScheme.onPrimary, true)
+                    }
+                }
+                Text("LocalShare TV", fontSize = 44.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
+            }
             Text("Watch videos, music and photos from any phone on this screen. The phone needs no app, and nothing is saved on the TV.", fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(6.dp))
             if (st.pairUrl.isNotEmpty()) {

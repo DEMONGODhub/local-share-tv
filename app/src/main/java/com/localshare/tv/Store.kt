@@ -29,4 +29,23 @@ class Store(ctx: Context) {
     fun setPosition(id: String, ms: Long) {
         sp.edit().apply { if (ms < 5000) remove("pos:$id") else putLong("pos:$id", ms) }.apply()
     }
+
+    var accent: Int
+        get() = sp.getInt("accent", 0xFFFFD60A.toInt())
+        set(v) { sp.edit().putInt("accent", v).apply() }
+
+    var hostFolders: List<String>
+        get() = (sp.getString("hf", "") ?: "").lines().filter { it.isNotEmpty() }
+        set(v) { sp.edit().putString("hf", v.joinToString("\n")).apply() }
+
+    var hostGameOnly: Boolean
+        get() = sp.getBoolean("hgo", false)
+        set(v) { sp.edit().putBoolean("hgo", v).apply() }
+
+    fun flag(k: String, d: Boolean) = sp.getBoolean(k, d)
+    fun setFlag(k: String, v: Boolean) { sp.edit().putBoolean(k, v).apply() }
+    fun num(k: String, d: Int) = sp.getInt(k, d)
+    fun setNum(k: String, v: Int) { sp.edit().putInt(k, v).apply() }
+    fun text(k: String, d: String) = sp.getString(k, d) ?: d
+    fun setText(k: String, v: String) { sp.edit().putString(k, v).apply() }
 }

@@ -1,0 +1,8 @@
+/* TV (10-foot UI, remote): bigger type, overscan margin, strong focus ring */
+html{font-size:130%}body{padding:2.5vh 3.5vw}
+#arc .gg{grid-template-columns:repeat(3,1fr);width:min(1400px,100%);gap:20px}#arc .gc b{font-size:20px}#arc .gc small{font-size:15px}
+:focus-visible{outline:4px solid #f5c400!important;outline-offset:3px;transform:scale(1.04);transition:transform .1s}
+#arc .gf .pad,#arc .gf .rot{display:none!important}
+.grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px}.tiles{grid-template-columns:repeat(3,1fr);gap:22px}
+button,.btn,input{min-height:56px;font-size:1.05em}
+.card:focus-visible,.hcard:focus-visible{z-index:2}

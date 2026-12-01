@@ -1,0 +1,4 @@
+/* desktop: three columns, hover lift */
+#arc .gg{grid-template-columns:repeat(3,1fr);width:min(1000px,100%)}#arc .gc{transition:transform .12s,border-color .12s}#arc .gc:hover{transform:translateY(-2px);border-color:var(--primary-text)}
+.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}.tiles{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.card:hover,.hcard:hover{border-color:var(--primary-text)}

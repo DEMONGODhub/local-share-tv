@@ -6,6 +6,10 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.localshare.tv.pair.RelayServer
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,7 +19,7 @@ import java.net.Inet4Address
 import java.net.NetworkInterface
 import java.util.Collections
 
-data class Media(val items: List<Entry>, val index: Int)
+data class Media(val items: List<Entry>, val index: Int, val subs: Map<String, String> = emptyMap())
 
 /** Files a phone is sharing from its browser page. Nothing is stored on the TV; they stream on demand. */
 data class SharedFile(val id: Int, val name: String, val size: Long, val mime: String)
@@ -37,6 +41,12 @@ data class UiState(
     val loading: Boolean = false,
     val video: Media? = null,
     val photos: Media? = null,
+    val pdf: Entry? = null,
+    val screen: Boolean = false,
+    val live: Boolean = false,
+    val sort: String = "name",
+    val web: WebTarget? = null,
+    val accent: Int = 0xFFFFD60A.toInt(),
 )
 
 @Stable
@@ -50,13 +60,18 @@ interface TvActions {
     fun open(e: Entry)
     fun openShared()
     fun dismissMessage()
+    fun setSort()
+    fun playAll()
+    fun openScreen()
+    fun openWeb()
+    fun setAccent(c: Int)
 }
 
 class TvViewModel(app: Application) : AndroidViewModel(app), TvActions {
     val store = Store(app)
     var api: Api? = null
         private set
-    private val _state = MutableStateFlow(UiState(phones = store.phones()))
+    private val _state = MutableStateFlow(UiState(phones = store.phones(), accent = store.accent))
     val state: StateFlow<UiState> = _state.asStateFlow()
     private var server: RelayServer? = null
     private var relayPort = 0
@@ -67,6 +82,23 @@ class TvViewModel(app: Application) : AndroidViewModel(app), TvActions {
         startRelay()
         discovery.start()
     }
+
+    val host = HostController(app, store)
+    fun localIpOrNull() = localIp()
+
+    init { if (host.state.value.autoHost) host.start(localIp()) }
+
+    override fun openWeb() {
+        val p = _state.value.phone ?: return
+        val a = api ?: return
+        _state.update { it.copy(web = WebTarget(p.url.trimEnd('/') + "/", a.sessionCookie(), p.name)) }
+    }
+    /** Opens this TV's own page: "" = files, chat and Arcade; "play" = straight into Orb Arena; "obs" = watch it. */
+    fun openHostWeb(mode: String = "") {
+        val h = host.state.value
+        if (h.running) _state.update { it.copy(web = WebTarget("http://127.0.0.1:${h.port}/#ht=${h.token}" + if (mode.isEmpty()) "" else "&g=$mode", "", "This TV")) }
+    }
+    override fun setAccent(c: Int) { store.accent = c; host.setAccent(c); _state.update { it.copy(accent = c) } }
 
     private fun localIp(): String? = try {
         Collections.list(NetworkInterface.getNetworkInterfaces()).filter { it.isUp && !it.isLoopback }
@@ -127,6 +159,7 @@ class TvViewModel(app: Application) : AndroidViewModel(app), TvActions {
             f.mime.startsWith("video/") || ext in setOf("mp4", "mkv", "webm", "mov", "avi", "m4v", "ts", "3gp") -> "video"
             f.mime.startsWith("image/") || ext in setOf("jpg", "jpeg", "png", "gif", "webp", "bmp") -> "image"
             f.mime.startsWith("audio/") || ext in setOf("mp3", "m4a", "aac", "flac", "wav", "ogg", "opus") -> "audio"
+            ext == "pdf" || f.mime == "application/pdf" -> "pdf"
             else -> "file"
         }
     }
@@ -158,6 +191,8 @@ class TvViewModel(app: Application) : AndroidViewModel(app), TvActions {
                 a.login()
                 val entries = sorted(a.list(""))
                 api = a
+                pollLive(a)
+                pollRemote(a)
                 store.savePhone(phone)
                 _state.update { it.copy(connecting = false, phone = phone, relay = false, path = "", entries = entries, phones = store.phones()) }
             } catch (e: ApiException) {
@@ -205,7 +240,77 @@ class TvViewModel(app: Application) : AndroidViewModel(app), TvActions {
 
     override fun dismissMessage() = _state.update { it.copy(message = null) }
 
-    private fun sorted(l: List<Entry>) = l.sortedWith(compareBy<Entry>({ !it.dir }, { it.name.lowercase() }))
+    private var liveJob: Job? = null
+    private var remoteJob: Job? = null
+
+    /** Keys pressed on a guest's web page (the TV remote). The activity carries them out. */
+    private val _remote = MutableSharedFlow<Pair<String, String>>(extraBufferCapacity = 64)
+    val remote: SharedFlow<Pair<String, String>> = _remote
+
+    /** Asks the phone for pressed keys. Each call waits up to 20 s for one, so this costs almost nothing while idle. */
+    private fun pollRemote(a: Api) {
+        remoteJob?.cancel()
+        remoteJob = viewModelScope.launch(Dispatchers.IO) {
+            while (true) {
+                try {
+                    a.client.newCall(okhttp3.Request.Builder().url("${a.base}/api/remote/poll").build()).execute().use { r ->
+                        if (r.isSuccessful) {
+                            val arr = org.json.JSONArray(r.body?.string() ?: "[]")
+                            for (i in 0 until arr.length()) { val o = arr.getJSONObject(i); _remote.tryEmit(o.getString("k") to o.optString("t")) }
+                        } else delay(3000) // an older phone app has no remote: keep quiet and check again later
+                    }
+                } catch (e: Exception) { delay(3000) }
+            }
+        }
+    }
+
+    /** While a phone is open, notice when it starts or stops sharing its screen. */
+    private fun pollLive(a: Api) {
+        liveJob?.cancel()
+        liveJob = viewModelScope.launch(Dispatchers.IO) {
+            while (true) {
+                val l = a.isLive()
+                _state.update { if (it.live == l) it else it.copy(live = l) }
+                delay(5000)
+            }
+        }
+    }
+
+    private fun sorted(l: List<Entry>): List<Entry> {
+        val by: Comparator<Entry> = when (_state.value.sort) {
+            "size" -> compareByDescending<Entry> { it.size }
+            "type" -> compareBy<Entry> { it.name.substringAfterLast('.', "").lowercase() }.thenBy { it.name.lowercase() }
+            else -> compareBy<Entry> { it.name.lowercase() }
+        }
+        return l.sortedWith(compareBy<Entry> { !it.dir }.then(by))
+    }
+
+    /** Subtitle files next to a video (same name, .srt or .vtt) are picked up automatically. */
+    private fun subsFor(entries: List<Entry>): Map<String, String> {
+        val out = HashMap<String, String>()
+        for (e in entries) {
+            if (e.dir || !isSubtitle(e.name)) continue
+            val url = if (e.url.isNotEmpty()) e.url else api?.fileUrl(e.path) ?: continue
+            out[e.name.substringBeforeLast('.').lowercase()] = url
+        }
+        return out
+    }
+
+    override fun setSort() {
+        val next = when (_state.value.sort) { "name" -> "size"; "size" -> "type"; else -> "name" }
+        _state.update { it.copy(sort = next) }
+        _state.update { it.copy(entries = sorted(it.entries)) }
+    }
+
+    override fun playAll() {
+        val s = _state.value
+        val same = s.entries.filter { !it.dir && (it.kind == "video" || it.kind == "audio") }
+        if (same.isNotEmpty()) _state.update { it.copy(video = Media(same, 0, subsFor(s.entries))) }
+    }
+
+    override fun openScreen() {
+        if (api != null) _state.update { it.copy(screen = true) }
+    }
 
     private fun load(path: String) {
         val a = api ?: return
@@ -227,13 +332,14 @@ class TvViewModel(app: Application) : AndroidViewModel(app), TvActions {
             e.dir -> load(e.path)
             e.kind == "video" || e.kind == "audio" -> {
                 val same = s.entries.filter { !it.dir && (it.kind == "video" || it.kind == "audio") }
-                _state.update { it.copy(video = Media(same, same.indexOf(e).coerceAtLeast(0))) }
+                _state.update { it.copy(video = Media(same, same.indexOf(e).coerceAtLeast(0), subsFor(s.entries))) }
             }
             e.kind == "image" -> {
                 val same = s.entries.filter { !it.dir && it.kind == "image" }
                 _state.update { it.copy(photos = Media(same, same.indexOf(e).coerceAtLeast(0))) }
             }
-            else -> _state.update { it.copy(message = "The TV plays videos, music and photos. “${e.name}” can't be shown here.") }
+            e.kind == "pdf" || e.name.endsWith(".pdf", ignoreCase = true) -> _state.update { it.copy(pdf = e) }
+            else -> _state.update { it.copy(message = "The TV plays videos, music, photos and PDFs. “${e.name}” can't be shown here.") }
         }
     }
 
@@ -241,14 +347,17 @@ class TvViewModel(app: Application) : AndroidViewModel(app), TvActions {
     fun back(): Boolean {
         val s = _state.value
         return when {
-            s.video != null || s.photos != null -> { _state.update { it.copy(video = null, photos = null) }; true }
+            s.web != null -> { _state.update { it.copy(web = null) }; true }
+            s.screen || s.pdf != null || s.video != null || s.photos != null -> { _state.update { it.copy(screen = false, pdf = null, video = null, photos = null) }; true }
             s.asking != null -> { cancelPassword(); true }
             s.relay && s.path.isNotEmpty() -> { _state.update { it.copy(path = "", entries = relayEntries(it.devices, "")) }; true }
             s.relay -> { _state.update { it.copy(relay = false, entries = emptyList(), message = null) }; true }
             s.phone != null && s.path.isNotEmpty() -> { load(s.path.substringBeforeLast('/', "")); true }
             s.phone != null -> {
                 api = null
-                _state.update { it.copy(phone = null, entries = emptyList(), path = "", message = null) }
+                liveJob?.cancel()
+                remoteJob?.cancel()
+                _state.update { it.copy(live = false, phone = null, entries = emptyList(), path = "", message = null) }
                 true
             }
             else -> false
@@ -256,7 +365,10 @@ class TvViewModel(app: Application) : AndroidViewModel(app), TvActions {
     }
 
     override fun onCleared() {
+        liveJob?.cancel()
+        remoteJob?.cancel()
         server?.stop()
+        host.stop()
         discovery.stop()
     }
 }

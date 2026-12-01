@@ -36,7 +36,7 @@ fun BrowseScreen(st: UiState, api: Api?, actions: TvActions) {
     val ctx = LocalContext.current
     val loader = remember(api) { ImageLoader.Builder(ctx).apply { api?.let { okHttpClient(it.client) } }.crossfade(true).build() }
     val first = remember { FocusRequester() }
-    LaunchedEffect(st.path, st.entries) { if (st.entries.isNotEmpty()) runCatching { first.requestFocus() } }
+    LaunchedEffect(st.path, st.entries.isEmpty()) { if (st.entries.isNotEmpty()) runCatching { first.requestFocus() } }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -45,6 +45,14 @@ fun BrowseScreen(st: UiState, api: Api?, actions: TvActions) {
                 Text((st.phone?.name ?: "Shared from your phone") + (if (st.path.isEmpty() || st.relay) "" else "  ›  " + st.path.replace("/", "  ›  ")), fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (st.loading) Text("Loading…", fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        val hasMedia = st.entries.any { !it.dir && (it.kind == "video" || it.kind == "audio") }
+        if (st.entries.isNotEmpty() || st.live) Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (!st.relay) FocusCard(actions::openWeb) { Pill("🎮 Games & chat", true) }
+            if (st.live && !st.relay) FocusCard(actions::openScreen) { Pill("● Watch phone screen", true) }
+            if (hasMedia) FocusCard(actions::playAll) { Pill("▶ Play all", false) }
+            FocusCard(actions::setSort) { Pill("Sort: " + when (st.sort) { "size" -> "Biggest"; "type" -> "Type"; else -> "Name" } + "  (OK to change)", false) }
+            Text("${st.entries.size} ${if (st.entries.size == 1) "item" else "items"}", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         st.message?.let {
             FocusCard(actions::dismissMessage, Modifier.fillMaxWidth()) { Text("$it   (press OK to dismiss)", Modifier.padding(16.dp), fontSize = 18.sp, color = MaterialTheme.colorScheme.error) }
@@ -77,4 +85,12 @@ fun BrowseScreen(st: UiState, api: Api?, actions: TvActions) {
             }
         }
     }
+}
+
+@Composable
+private fun Pill(text: String, accent: Boolean) {
+    Text(
+        text, Modifier.padding(horizontal = 22.dp, vertical = 12.dp), fontSize = 18.sp, fontWeight = FontWeight.SemiBold,
+        color = if (accent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+    )
 }

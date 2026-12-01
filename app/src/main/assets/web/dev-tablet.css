@@ -1,0 +1,4 @@
+/* tablet: two columns of game cards */
+#arc .gg{grid-template-columns:repeat(2,1fr);width:min(860px,100%)}
+.grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.tiles{grid-template-columns:repeat(2,1fr)}
+button,.btn{min-height:44px}

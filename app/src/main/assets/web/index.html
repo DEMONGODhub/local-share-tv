@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>LocalShare</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20120%20120%22%3E%3Crect%20width=%22120%22%20height=%22120%22%20rx=%2230%22%20fill=%22%23FFD60A%22/%3E%3Crect%20x=%2239%22%20y=%2222%22%20width=%2242%22%20height=%2276%22%20rx=%2210%22%20fill=%22none%22%20stroke=%22%230C0C0D%22%20stroke-width=%227%22/%3E%3Cpath%20d=%22M92%2047a18%2018%200%200%201%200%2026M28%2047a18%2018%200%200%200%200%2026%22%20fill=%22none%22%20stroke=%22%230C0C0D%22%20stroke-width=%227%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<script src="/static/device.js?v=3"></script>
+<link rel="stylesheet" href="/static/style.css?v=2">
+<link rel="stylesheet" href="/static/ux.css?v=10" id="ux">
+</head>
+<body>
+<div id="boot">Loading…</div>
+
+<div id="login" class="center hide"><form id="lf" class="panel" autocomplete="off">
+  <div class="logo" id="logo1"></div><h1>LocalShare</h1><p id="lsub"></p>
+  <div class="field"><input id="lname" placeholder="Your name" maxlength="24" required aria-label="Your name"></div>
+  <div id="lav" aria-label="Pick your picture"></div>
+  <div class="field" id="pwrap"><input id="lpw" type="password" placeholder="Password" aria-label="Password"><button type="button" class="ib" id="eye" aria-label="Show password"></button></div>
+  <div class="err" id="lerr" role="alert"></div>
+  <button class="btn pri" id="lgo" style="justify-content:center">Join</button>
+</form></div>
+
+<div id="blocked" class="center hide"><div class="panel"><div class="logo" id="logo2" style="background:var(--danger);color:#fff"></div><h1>Access blocked</h1><p>The person sharing this folder has blocked this device.</p></div></div>
+
+<div id="gonly" class="center hide"><div class="panel"><div class="logo" id="logo4"></div><h1>Game time</h1><p>This phone is hosting the game only.</p><button class="btn pri" id="gplay" style="justify-content:center">Play Orb Arena</button><button class="btn" id="glo" style="justify-content:center">Leave</button><button class="btn avme" id="avb2" style="justify-content:center;gap:10px;width:auto"><img alt="" style="width:28px;height:28px"> Change my picture</button></div></div>
+
+<div id="app" class="hide">
+  <header>
+    <button id="brand" aria-label="Home, choose a folder"><i id="logo3"></i><span>LocalShare</span></button>
+    <span id="hostchip" hidden><img alt=""><b></b></span>
+    <button class="ib avme" id="avb" aria-label="Your picture. Tap to change it."><img alt=""></button>
+    <button class="ib" id="snb" aria-label="Control Room" title="Control Room" style="position:relative">&#128232;<span class="lbl">Control Room</span></button>
+    <button class="ib" id="chb" aria-label="Live chat" style="position:relative"></button>
+    <button class="ib" id="help" aria-label="Help for this device"></button>
+    <button class="ib" id="lo" aria-label="Leave"></button>
+  </header>
+  <nav id="crumbs" aria-label="Folder path"></nav>
+  <div id="bar">
+    <span id="count" aria-live="polite"></span>
+    <select id="sort" aria-label="Sort by"><option value="name">Name</option><option value="date">Newest</option><option value="size">Largest</option><option value="type">Type</option></select>
+    <button class="ib" id="vtog" aria-label="Switch grid and list"></button>
+    <label id="sw"><span id="sico"></span><input id="q" placeholder="Search" aria-label="Search this folder" autocomplete="off"></label>
+    <button class="btn hide" id="watch">Watch screen</button>
+    <button class="btn hide" id="rmt">TV remote</button>
+    <button class="btn hide" id="selb">Select</button>
+    <button class="btn" id="zipb"></button>
+    <button class="btn pri" id="upb"></button>
+    <input type="file" id="pick" multiple hidden aria-label="Choose files to upload">
+  </div>
+  <div id="selbar" class="hide" role="toolbar" aria-label="Selection"><b id="selc"></b><button class="btn" id="sela">All</button><button class="btn" id="selz">Download ZIP</button><button class="btn dng hide" id="seld">Delete</button><button class="btn" id="selx">Cancel</button></div>
+  <div id="main" tabindex="-1"></div>
+  <button id="totop" aria-label="Back to top" hidden></button>
+</div>
+
+<div id="rem" class="hide" role="dialog" aria-label="TV remote"><div class="remc"><div class="remh"><b>TV remote</b><button class="ib" id="remx" aria-label="Close"></button></div>
+<div class="pad"><i></i><button class="btn" data-k="up" aria-label="Up">&#9650;</button><i></i><button class="btn" data-k="left" aria-label="Left">&#9664;</button><button class="btn pri" data-k="ok">OK</button><button class="btn" data-k="right" aria-label="Right">&#9654;</button><i></i><button class="btn" data-k="down" aria-label="Down">&#9660;</button><i></i></div>
+<div class="row3"><button class="btn" data-k="back">Back</button><button class="btn" data-k="home">Home</button><button class="btn" data-k="playpause">Play / Pause</button></div>
+<div class="row3"><button class="btn" data-k="voldown">Vol &minus;</button><button class="btn" data-k="mute">Mute</button><button class="btn" data-k="volup">Vol +</button></div>
+<form id="remf" class="field" autocomplete="off"><input id="remt" placeholder="Type on the TV" maxlength="80" aria-label="Text to type on the TV"><button class="btn pri" type="submit">Send</button><button class="btn" type="button" data-k="del" aria-label="Delete a letter">&#9003;</button></form>
+<p id="remn" class="err"></p></div></div>
+<button id="fab" class="hide" aria-label="Play Orb Arena"></button>
+<div id="ups"></div>
+<div id="scr" class="hide"><div id="scrv"><img id="scrimg" alt="The host's screen" draggable="false"><video id="scrvid" muted autoplay playsinline hidden aria-label="The host's screen"></video></div><div id="dvr" hidden><button class="btn" id="dvrp" aria-label="Pause">&#10074;&#10074;</button><input type="range" id="dvrs" min="0" max="1" step="0.1" value="1" aria-label="Rewind the live picture"><button class="btn" id="dvrl" aria-label="Back to live">&#9679; LIVE</button></div><div id="scrinfo" aria-live="off"><i id="scrq"></i><span id="scrtxt">Connecting…</span><span id="scrsns"></span></div><div class="t"><select id="scrqs" hidden aria-label="Picture quality"><option value="0">Auto</option><option value="1">480p</option><option value="2">720p</option><option value="3">1080p</option></select><div id="vol" hidden><button class="btn" id="volb" aria-label="Sound off. Tap to turn on"></button><input type="range" id="scrvol" min="0" max="1" step="0.02" aria-label="Volume"><i id="vlv"></i></div><button class="btn" id="scrm" aria-label="Zoom out">−</button><button class="btn" id="scrz" aria-label="Reset zoom">1×</button><button class="btn" id="scrp" aria-label="Zoom in">+</button><span id="scrrx"></span><button class="btn" id="scrc">Chat</button><button class="btn" id="scrfs">Full screen</button><button class="btn pri" id="scrx">Close</button></div></div>
+<div id="rxl" aria-hidden="true"></div>
+<div id="snd" class="hide" role="dialog" aria-label="Control Room"><div style="display:flex;align-items:center"><b style="flex:1">Control Room</b><button class="ib" id="sdx" aria-label="Close">&#10005;</button></div><h4>Invite a device</h4><div class="inv"><code id="invu"></code><button class="btn" id="invc">Copy link</button></div><small class="hint">Anyone on this Wi-Fi who opens the link can ask to join.</small><h4>Files to the host</h4><input type="file" id="sdf" multiple aria-label="Choose files to send"><button class="btn pri" id="sdgo">Ask to send</button><div id="sds" aria-live="polite"></div><h4>Shared text</h4><textarea id="sdt" maxlength="4000" placeholder="Paste a link or a note for every device"></textarea><button class="btn" id="sdsh">Share text</button><div id="sdl"></div></div>
+<div id="chat" class="hide" role="dialog" aria-label="Live chat"><div class="ch"><b>Live chat</b><span id="chwho"></span><select id="chsl" hidden aria-label="Slow mode"><option value="0">Slow: off</option><option value="5">5 s</option><option value="15">15 s</option><option value="30">30 s</option></select><button class="ib" id="chs" aria-label="Message sound"></button><button class="ib" id="chc" hidden aria-label="Clear the chat for everyone">Clear</button><button class="ib" id="chx" aria-label="Close chat"></button></div><div id="chl" aria-live="polite"></div><div id="chrx"></div><form id="chf" autocomplete="off"><button type="button" class="ib" id="cha" aria-label="Send a picture">&#128444;</button><input type="file" id="chfile" accept="image/*" hidden aria-label="Choose a picture to chat"><input id="chi" maxlength="300" placeholder="Message everyone" aria-label="Message"><button class="btn pri">Send</button></form></div>
+<div id="wait" class="center hide"><div class="panel"><div class="logo" id="logo5"></div><h1>Waiting for the host</h1><p>The host has to let you in. Keep this page open.</p><button class="btn" id="wcancel" style="justify-content:center">Cancel</button></div></div>
+<div id="toast" class="hide" role="status"></div>
+<div id="layer"></div>
+
+<div id="viewer" class="hide" role="dialog" aria-modal="true" aria-label="Viewer">
+  <div id="vh"><button class="ib" id="vx" aria-label="Close"></button><div id="vt"></div><button class="ib" id="vq" aria-label="Queue" hidden></button><a class="ib" id="vdl" aria-label="Download"></a></div>
+  <div id="vb"></div>
+  <div id="vqp" class="hide" role="list" aria-label="Queue"></div>
+</div>
+
+<div id="game" class="hide" role="application" aria-label="Orb Arena">
+  <canvas id="cv"></canvas>
+  <div class="hud" id="gs"><img id="gav" alt=""><div><span>Score</span><b id="gsc">0</b><span id="gn"></span></div></div>
+  <div class="hud" id="gmode"></div>
+  <div class="hud" id="feed"></div>
+  <div class="hud" id="glb"></div>
+  <canvas class="hud" id="mm" width="240" height="240"></canvas>
+  <div class="hud" id="gbar"><div id="pw"></div><div id="hpw" aria-label="Shield"><i id="hpf"></i><span id="hpt"></span></div></div>
+  <div id="gctl"><button class="ib" id="ghost" hidden aria-label="Host controls">&#9819;</button><button class="ib" id="gsnd" aria-label="Sound"></button><button class="ib" id="gfs" aria-label="Toggle full screen"></button><button class="ib" id="gx" aria-label="Leave game"></button></div>
+  <button id="gfire" aria-label="Fire"><span><b>FIRE</b><small id="gcost">1 pumpkin</small></span></button>
+  <button id="gb" aria-label="Boost">BOOST</button>
+  <div id="jy" class="hide"><i></i></div><div id="jy2" class="hide"><i></i></div>
+  <div class="hud hide" id="gbn" role="status"></div>
+  <div id="sbar"><b>Spectating</b><span>drag to move · scroll or pinch to zoom</span><button id="szo" aria-label="Zoom out">&minus;</button><button id="szi" aria-label="Zoom in">+</button><button id="sfo">Follow a player</button></div>
+  <div id="gh"></div>
+  <div id="gtm" class="hide" aria-live="polite"></div>
+  <div class="hud hide" id="gconn">Reconnecting&hellip;</div>
+  <div id="hp" class="hide" role="dialog" aria-label="Host controls">
+    <div class="hpg" aria-hidden="true"></div>
+    <div class="hph"><b>Host controls</b><button id="hpx" aria-label="Close host controls">&times;</button></div>
+    <div class="note" id="hpn" aria-live="polite"></div>
+    <div class="seg" role="group" aria-label="Game mode"><button data-m="0">PvP</button><button data-m="1">Battle Royale</button></div>
+    <div class="hcard" id="hrules"><h4>Rules</h4>
+      <div class="rr"><span>Teams</span><div class="seg" data-k="teams"><button data-v="0">Off</button><button data-v="1">Red / Blue</button></div></div>
+      <div class="rr"><span>Shooting</span><div class="seg" data-k="shots"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
+      <div class="rr"><span>Bots</span><div class="seg" data-k="bots"><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
+      <div class="rr"><span>Health</span><div class="seg" data-k="health"><button data-v="0">Low</button><button data-v="1">Normal</button><button data-v="2">Tough</button></div></div>
+      <div class="rr"><span>Zone shrinks</span><div class="seg" data-k="zone"><button data-v="0">Fast</button><button data-v="1">Normal</button><button data-v="2">Slow</button></div></div>
+    </div>
+    <button id="hpob" class="hrow" aria-pressed="false"><span><b>Observe the match</b><small>Leave the arena, see everything, zoom</small></span><i class="sw2"></i></button>
+    <div class="hcard"><h4>Everyone</h4><div class="pwr" id="hpe"></div></div>
+    <h4 class="hpl-h">Players</h4>
+    <div id="hpl"><p class="hempty">Nobody has joined yet.</p></div>
+    <p class="hempty">Tap a hero to give that power. The player turns into the hero while it lasts.</p>
+  </div>
+  <div id="dead" class="hide"><div><h2>Game over</h2><p id="dmsg"></p><div id="hall"></div><button class="btn pri" id="again" style="justify-self:center">Play again</button></div></div>
+</div>
+
+<script src="/static/app.js?v=4"></script>
+<script src="/static/avatar.js?v=6"></script>
+<script src="/static/arena.js?v=13"></script>
+<script src="/static/party.js?v=5"></script>
+<script src="/static/games.js?v=4"></script>
+<script src="/static/ws.js?v=20"></script>
+<script src="/static/side.js?v=4"></script>
+<script src="/static/i18n.js?v=3"></script>
+<script>boot();</script>
+<script src="/static/menu.js?v=1"></script>
+</body>
+</html>

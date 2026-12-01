@@ -1,0 +1,8 @@
+/* phone: big touch targets, one column, safe-area padding */
+#arc .gg{grid-template-columns:1fr}#arc .gc{flex-direction:row;align-items:center}#arc .gc .ic{height:auto;width:76px;align-self:stretch}#arc .gc .tx{padding:12px 12px 12px 0}
+#arc{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-bottom:env(safe-area-inset-bottom)}
+button,.btn{min-height:44px}
+/* files: two compact columns, bigger tap rows, tiles one per row, sheets full width */
+.grid{grid-template-columns:repeat(2,1fr);gap:8px}.list .grid{grid-template-columns:1fr}.tiles{grid-template-columns:1fr}
+.card,.hcard{border-radius:14px}
+body{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
