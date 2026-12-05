@@ -833,15 +833,35 @@ $("#vb").addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-sx;
 /* ---------- help for this device ---------- */
 const CAN=["Browse the shared folders and open photos, videos, music, PDFs, Word files and code right in the page.","Search, sort, and switch between grid and list.","Use 3 workspaces from the side panel, like browser tabs. Each one remembers its own folder and open file.","Download a file or a whole folder as a ZIP, and upload files when the host allows it.","Chat with everyone, and send files or a note to the host from the Control Room.","Play games with people on the same Wi-Fi.","Watch the host's screen or use the TV remote when the host turns them on.","Everything stays on your Wi-Fi. No internet, no cloud."];
 const KEYS=[["/","Search"],["←  →  ↑  ↓","Move between items"],["Enter","Open the selected item"],["M","Open its ⋮ menu"],["Alt  1","Jump to workspace 1 (use 2 or 3 for the others)"],["Alt  W","Close the open file"],["Delete","Delete the selected file (if allowed)"],["Backspace","Go up one folder"],["G","Switch grid / list"],["U","Upload files"],["Z","Download this folder as ZIP"],["P","Play Orb Arena"],["?","Show this help"],["Esc","Close whatever is open"]];
+const kt=(r,t)=>'<details class="kd"><summary>'+(t||"Keyboard shortcuts")+'</summary><table class="keys">'+r.map(k=>"<tr><td><kbd>"+k[0].split("  ").join("</kbd> <kbd>")+"</kbd></td><td>"+k[1]+"</td></tr>").join("")+"</table></details>";
+const ul=a=>'<ul class="tips">'+a.map(t=>"<li>"+t+"</li>").join("")+"</ul>";
+const HELP=[
+["Start",()=>"<p>Welcome! Here is what this page can do.</p>"+ul(CAN)+"<h4>Quick tips</h4>"+ul(["Tap or click the ⋮ on any file or folder for more actions.","Open the side panel (☰) to switch workspaces, chat, or reach the Control Room.","Use the A / अ button at the top right to change the language.","Press ? on a keyboard any time to open this help."])],
+["Files",()=>ul(["Tap a file to open it. The ⋮ menu on a file or folder has rename, move, edit, open in a new browser tab, download and delete (the host decides what is allowed).","Switch between grid and list with the view button (G).","Search with the search box (/) and sort from the toolbar.","Select several files to download them together, or download a whole folder as a ZIP (Z).","Upload files with the Upload button (U) or by dragging them onto the page, when the host allows it.","Audio and document files show their cover picture on the card when they have one."])+kt(KEYS,"Keys in the file list")],
+["Video",()=>ul(["Videos play with a queue of the other videos in the folder, play-next, subtitles (.srt or .vtt files next to the video), speed, picture adjust, picture-in-picture and a floating window.","Double-tap (or double-click) the left or right side of the picture to jump 10 seconds, or the middle for full screen. It remembers where you stopped."])+kt([["Space  K","Play / pause"],["←  →","Back / forward 5 s"],["J  L","Back / forward 10 s"],["↑  ↓","Volume"],["M","Mute"],["F","Full screen"],["T","Theater mode"],["I","Picture in picture"],["C","Subtitles on / off"],["&lt;  &gt;","Slower / faster"],[",  .","One frame back / forward"],["[  ]","Repeat a part: start / end"],["S","Save this frame as a picture"],["R","Rotate 90° (Shift+R the other way)"],["W","Fit, fill or stretch"],["0 – 9","Jump to 0% – 90%"],["Home  End","Start / end"],["Shift  N","Next video"]])],
+["Music",()=>ul(["Music keeps playing while you browse in another workspace. A small player pill stays on screen.","The tools panel has an equalizer and a sleep timer. Tracks in the folder form the queue, with shuffle and repeat."])],
+["Images",()=>ul(["Open a picture, then use the thumbnails or the arrow keys to move through the folder.","Scroll or pinch to zoom, drag to move around."])+kt([["←  →","Previous / next picture"],["+  −","Zoom in / out"],["0","Fit to window"],["1","Actual size"],["R","Rotate right (Shift+R left)"],["H  V","Flip sideways / upside down"],["F","Full screen"],["S","Start / stop slideshow"],["Home  End","First / last picture"],["Esc","Close"]])],
+["PDF & docs",()=>kt([["+  −  0","Zoom in / out / reset"],["N  →","Next page"],["P  ←","Previous page"],["Home  End","First / last page"],["R","Rotate"],["W","Fit width / fit page"],["T","Page thumbnails"],["C","Page colours: normal, sepia, dark"],["F","Full screen"],["Ctrl  F","Search in the PDF"],["Esc","Close"]],"PDF keys")+kt([["+  −","Bigger / smaller text"],["D","Dark page"],["Space  PgDn","Scroll"]],"Word file keys")+"<h4>Code, text, markdown, CSV and JSON</h4>"+ul(["Open any text or code file. When the host allows editing you can change it and save.","Ctrl+F finds text. The toolbar button wraps long lines."])],
+["Workspaces",()=>ul(["Workspaces work like browser tabs. Each one remembers its own folder and open file, and music keeps playing in the background.","Open a file in a new workspace from the ⋮ menu, or switch with the numbered buttons in the side panel."])+kt([["Alt  1","Workspace 1 (Alt+2 or Alt+3 for the others)"],["Alt  W","Close the open file"],["Esc","Leave the workspace view"]])],
+["Chat & Send",()=>ul(["Chat is shared with everyone who joined. You can send a picture too.","Send lets you pass files or a note to the host, who sees them in the Control Room inbox and decides what to accept."])],
+["Games",()=>ul(["Press P for Orb Arena, a live game with everyone on the Wi-Fi.","The Arcade has race and puzzle games you can play against friends in a room. The host chooses which games are available and whether they are online or single-player.","On a phone, turn it sideways or use the full-screen button on the game for a bigger view and on-screen buttons."])],
+["Screen & TV",()=>ul(["When the host shares their screen, a Watch button appears. Open it to see the screen live, and use full screen for a bigger picture.","When the host has connected a TV, a remote button appears so you can control it from your phone.","The LocalShare TV app shows the share on a TV and can be driven with the TV remote."])]
+];
 function buildHelp(inWs){
-  let h='<h3>Help</h3><p>Welcome! Here is what this page can do.</p><ul class="tips">'+CAN.map(t=>"<li>"+t+"</li>").join("")+'</ul><h3>Quick tips</h3><ul class="tips"><li>Tap or click the ⋮ on any file or folder for more actions.</li><li>Open the side panel (☰) to switch workspaces, chat, or reach the Control Room.</li><li>Use the A / अ button at the top right to change the language.</li></ul>';
-  h+='<h3>Keyboard shortcuts</h3><p>If you have a keyboard connected:</p><table class="keys">'+KEYS.map(k=>"<tr><td><kbd>"+k[0].split("  ").join("</kbd> <kbd>")+"</kbd></td><td>"+k[1]+"</td></tr>").join("")+"</table>";
-  if(!inWs)h+='<div class="acts"><button class="btn pri" id="hc" autofocus>Got it</button></div>';
-  return h;
+  const h='<h3>Help</h3><div class="htabs" role="tablist">'+HELP.map((t,i)=>'<button type="button" role="tab" data-i="'+i+'" aria-selected="'+(i===0)+'">'+t[0]+"</button>").join("")+'</div><div class="hbody" role="tabpanel">'+HELP[0][1]()+"</div>";
+  return inWs?h:h+'<div class="acts"><button class="btn pri" id="hc" autofocus>Got it</button></div>';
 }
+/* tabs inside the help: call after the help html is in the page */
+window.helpWire=root=>{
+  const bar=root.querySelector(".htabs"),body=root.querySelector(".hbody");if(!bar||!body)return;
+  bar.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;
+    bar.querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",x===b));body.innerHTML=HELP[+b.dataset.i][1]();body.scrollTop=0;fine()});
+  const fine=()=>{if(matchMedia("(hover:hover) and (pointer:fine)").matches)body.querySelectorAll("details.kd").forEach(d=>d.open=true)}; // keyboard tables open by default only where a keyboard is likely
+  fine();
+};
 window.helpHtml=()=>buildHelp(true);
 function showHelp(){
-  dialog(buildHelp(),(dl,close)=>{dl.querySelector("#hc").onclick=close});
+  dialog(buildHelp(),(dl,close)=>{dl.firstElementChild.classList.add("hlp");dl.querySelector("#hc").onclick=close;window.helpWire(dl)});
 }
 $("#help").onclick=showHelp;
 

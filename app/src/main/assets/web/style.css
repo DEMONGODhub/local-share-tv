@@ -244,3 +244,11 @@ header,#bar{transition:box-shadow .3s,background-color .3s}
 #totop{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;border:2px solid var(--primary);background:#000;color:var(--primary);display:grid;place-items:center;z-index:20;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .3s,transform .3s}
 #totop.on{opacity:1;transform:none;pointer-events:auto}#totop[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.htabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0 12px;padding-bottom:4px;scrollbar-width:thin}.htabs button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line,#ffffff26);background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer}.htabs button[aria-selected=true]{background:var(--accent);color:#000;border-color:transparent;font-weight:700}.hbody h4{margin:14px 0 6px}.hbody p{margin:6px 0}kbd{white-space:nowrap}
+
+.dlg>div.hlp{display:flex;flex-direction:column;width:min(660px,100%);height:min(660px,88%);overflow:hidden;padding:18px;gap:0}
+.hlp h3{margin-bottom:6px}.hlp .hbody{overflow:auto;flex:1;min-height:0;padding:2px 4px 8px 0}.hlp .acts{padding-top:10px;flex:none}
+.htabs{flex-wrap:wrap;overflow:visible;gap:6px;margin:6px 0 10px}.htabs button{min-height:32px;padding:0 12px;font-size:13px}
+.kd{margin:10px 0;border:1px solid var(--outline);border-radius:12px;padding:0 12px}.kd summary{cursor:pointer;font-weight:700;padding:10px 0;font-size:14px}.kd[open] summary{border-bottom:1px solid var(--outline);margin-bottom:6px}.kd .keys td{padding:4px 0;font-size:14px}
+.hbody .tips{font-size:15px}

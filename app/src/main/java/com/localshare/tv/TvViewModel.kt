@@ -101,7 +101,9 @@ class TvViewModel(app: Application) : AndroidViewModel(app), TvActions {
     override fun setAccent(c: Int) { store.accent = c; host.setAccent(c); _state.update { it.copy(accent = c) } }
 
     private fun localIp(): String? = try {
-        Collections.list(NetworkInterface.getNetworkInterfaces()).filter { it.isUp && !it.isLoopback }
+        Collections.list(NetworkInterface.getNetworkInterfaces())
+            .filter { n -> n.isUp && !n.isLoopback && listOf("rmnet", "ccmni", "pdp").none { n.name.startsWith(it) } }
+            .sortedBy { n -> if (listOf("wlan", "eth").any { n.name.startsWith(it) }) 0 else 1 } // Wi-Fi / ethernet first, then VPN or others
             .flatMap { Collections.list(it.inetAddresses) }
             .firstOrNull { it is Inet4Address && it.isSiteLocalAddress }?.hostAddress
     } catch (e: Exception) { null }

@@ -245,7 +245,7 @@ const PANELS={
 function panelTab(name,P){
   const pane=mk("div","pn"+(name==="help"?" hl":"")),t=addTab("panel:"+name,"panel",P.title,pane);
   if(name==="help"){
-    pane.innerHTML=(window.helpHtml?window.helpHtml():"<h3>Help</h3>");
+    pane.innerHTML=(window.helpHtml?window.helpHtml():"<h3>Help</h3>");if(window.helpWire)window.helpWire(pane);
     t.onclose=()=>{};return t;
   }
   const el=Q(P.sel),home=el.parentNode,next=el.nextSibling;
@@ -583,6 +583,9 @@ function videoTab(e,p,C){
     else if(k==="ArrowUp"){v.volume=Math.min(1,v.volume+.05)}else if(k==="ArrowDown"){v.volume=Math.max(0,v.volume-.05)}
     else if(k==="m"||k==="M"){v.muted=!v.muted}else if(k==="f"||k==="F")full();else if(k==="t"||k==="T")theatre();else if(k==="i"||k==="I")pip();
     else if(k==="N"&&ev.shiftKey)nextV();else if(k==="s"||k==="S")snap();else if(k==="c"||k==="C")ccb.click();else if(k==="["){abA=v.currentTime;warn("Start set at "+mm(abA))}else if(k==="]"){if(abA==null)abA=0;abB=v.currentTime;warn("Repeating "+mm(abA)+" to "+mm(abB))}else if(k===","){v.pause();v.currentTime=Math.max(0,v.currentTime-1/24)}else if(k==="."){v.pause();v.currentTime=Math.min(v.duration||0,v.currentTime+1/24)}else if(k===">"){v.playbackRate=Math.min(2,v.playbackRate+.25);flash(v.playbackRate+"×")}else if(k==="<"){v.playbackRate=Math.max(.25,v.playbackRate-.25);flash(v.playbackRate+"×")}
+    else if(k==="r"||k==="R"){rot=(rot+(ev.shiftKey?270:90))%360;applyXf();flash("↻ "+rot+"°")}
+    else if(k==="w"||k==="W"){fit=fit==="contain"?"cover":fit==="cover"?"fill":"contain";applyXf();flash(fit==="contain"?"Fit":fit==="cover"?"Fill":"Stretch")}
+    else if(k==="Home"&&v.duration)v.currentTime=0;else if(k==="End"&&v.duration)v.currentTime=Math.max(0,v.duration-.5);
     else if(/^[0-9]$/.test(k)&&v.duration)v.currentTime=v.duration*(+k/10);else used=false;
     if(used){ev.preventDefault();ev.stopPropagation()}
   };
@@ -697,6 +700,7 @@ function clean(html){
 function docxTab(e,p){
   const pane=mk("div","dx"),t=addTab(p,"docx",e.n,pane);
   pane.innerHTML='<div class="dtb"><span></span><button class="chip zo">−</button><button class="chip zi">+</button><button class="chip dk">'+ic(I.moon,16)+' Dark page</button><button class="chip pr">'+ic(I.print,16)+' Print</button><button class="chip cp">Copy text</button><a class="chip dl">'+ic(I.dl,16)+' Download</a></div><div class="paper"><p class="wldr">Opening document…</p></div>';
+  t.key2=ev=>{if(active!==t||ws.classList.contains("hide")||/INPUT|TEXTAREA/.test(ev.target.tagName||""))return;const k=ev.key,b=k==="+"||k==="="?".zi":k==="-"?".zo":k==="d"||k==="D"?".dk":"";if(b){ev.preventDefault();ev.stopPropagation();pane.querySelector(b).click()}};
   pane.querySelector("span").textContent=e.n;const dl=pane.querySelector(".dl");dl.href=fu(p,1);dl.setAttribute("download",e.n);
   const paper=pane.querySelector(".paper");let z=1;const apply=()=>{paper.style.fontSize=(16*z)+"px"};
   pane.querySelector(".dk").onclick=ev=>{pane.classList.toggle("wh");ev.currentTarget.classList.toggle("on",pane.classList.contains("wh"))};
@@ -724,10 +728,27 @@ function imageTab(e,p,C){
   const dl=mk("a","imd",ic(I.dl,20));dl.title="Download";dl.setAttribute("aria-label","Download");dl.href=fu(p,1);dl.setAttribute("download",e.n);
   pane.append(ul,dl);let vw=null;
   Promise.all([css1("/static/viewer.min.css"),lazy("/static/viewer.min.js",()=>window.Viewer)]).then(()=>{
-    vw=new Viewer(ul,{inline:true,container:pane,url:"data-original",navbar:false,title:[1,(im)=>im.alt],initialViewIndex:i0,zoomRatio:.25,maxZoomRatio:8,transition:false,keyboard:true,
+    vw=new Viewer(ul,{inline:true,container:pane,url:"data-original",navbar:false,title:[1,(im)=>im.alt],initialViewIndex:i0,zoomRatio:.25,maxZoomRatio:8,transition:false,keyboard:false,
       viewed(ev){const it=list[ev.detail.index];if(it){t.title=it.n;dl.href=fu(it.p,1);dl.setAttribute("download",it.n);renderTabs()}}});
   }).catch(()=>{pane.textContent="The picture viewer could not load."});
-  t.onclose=()=>{try{if(vw)vw.destroy()}catch(x){}};t.onhide=()=>{};
+  let sl=0; // slideshow timer
+  t.key2=ev=>{
+    if(active!==t||ws.classList.contains("hide")||!vw||/INPUT|TEXTAREA/.test(ev.target.tagName||""))return;
+    const k=ev.key;let used=true;
+    try{
+      if(k==="+"||k==="=")vw.zoom(.25,true);else if(k==="-")vw.zoom(-.25,true);
+      else if(k==="0")vw.reset();else if(k==="1")vw.zoomTo(1);
+      else if(k==="r")vw.rotate(90);else if(k==="R")vw.rotate(-90);
+      else if(k==="h"||k==="H")vw.scaleX(-(vw.imageData.scaleX||1));else if(k==="v"||k==="V")vw.scaleY(-(vw.imageData.scaleY||1));
+      else if(k==="f"||k==="F"){if(D.fullscreenElement)D.exitFullscreen();else if(pane.requestFullscreen)pane.requestFullscreen().catch(()=>{})}
+      else if(k==="ArrowLeft")vw.prev(true);else if(k==="ArrowRight")vw.next(true);else if(k==="ArrowUp")vw.zoom(.1,true);else if(k==="ArrowDown")vw.zoom(-.1,true);
+      else if(k==="Home")vw.view(0);else if(k==="End")vw.view(list.length-1);
+      else if(k==="s"||k==="S"){if(sl){clearInterval(sl);sl=0}else sl=setInterval(()=>vw.next(true),3000)}
+      else used=false;
+    }catch(x){used=false}
+    if(used){ev.preventDefault();ev.stopPropagation()}
+  };
+  t.onclose=()=>{clearInterval(sl);try{if(vw)vw.destroy()}catch(x){}};t.onhide=()=>{};
   return t;
 }
 
@@ -738,7 +759,7 @@ addEventListener("keydown",ev=>{
   if(!isOpen())return;
   if(ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&active&&(ev.key==="w"||ev.key==="W")){ev.preventDefault();closeTab(active);return}
   if(ev.key==="Escape"&&!(ev.target.closest&&ev.target.closest(".CodeMirror-dialog"))&&!D.fullscreenElement){ev.preventDefault();ev.stopPropagation();hideWs();return}
-  if(active&&active.key2)active.key2(ev);
+  if(active&&active.key2&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey)active.key2(ev); // browser shortcuts (Ctrl+R, Ctrl+0, Ctrl++ ...) must reach the browser
   if((ev.ctrlKey||ev.metaKey)&&ev.key==="w"&&active){ev.preventDefault();closeTab(active)}
 },true);
 D.addEventListener("pointerdown",ev=>{if(!mpan.classList.contains("hide")&&!ev.target.closest("#mpan,#mp"))mpan.classList.add("hide")});

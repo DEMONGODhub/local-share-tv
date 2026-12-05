@@ -52,7 +52,7 @@
 html, body {
   overflow: hidden;
   font-family: 'BebasNeueRegular', arial, sans-serif;
-  background: white;
+  background: #000; /* was white: showed as a white strip when the frame grew after the game started */
 }
 
 #global {

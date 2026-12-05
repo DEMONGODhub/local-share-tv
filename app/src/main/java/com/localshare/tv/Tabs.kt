@@ -114,6 +114,8 @@ private fun roots(): List<File> = buildList {
 @Composable
 private fun ShareTab(vm: TvViewModel) {
     val h by vm.host.state.collectAsStateWithLifecycle()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val band = remember(h.url) { wifiBand(ctx) }
     var picking by remember { mutableStateOf(false) }
     var dir by remember { mutableStateOf<File?>(null) }
     Row(Modifier.fillMaxSize().padding(40.dp), horizontalArrangement = Arrangement.spacedBy(44.dp)) {
@@ -123,6 +125,8 @@ private fun ShareTab(vm: TvViewModel) {
                 QrCode(h.url, 300.dp, "QR code. Scan it with a phone camera to open the folders shared from this TV.")
                 if (h.nameUrl.isNotEmpty()) Text(h.nameUrl.removePrefix("http://"), fontSize = 26.sp, fontWeight = FontWeight.Bold)
                 Text(h.url.removePrefix("http://"), fontSize = if (h.nameUrl.isEmpty()) 26.sp else 18.sp, fontWeight = FontWeight.Bold, color = if (h.nameUrl.isEmpty()) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
+                if (band.isNotEmpty()) Text("Wi-Fi: $band", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (band.startsWith("2.4")) Text("This TV is on 2.4 GHz Wi-Fi, which is slower. Use 5 GHz or a cable for faster transfers.", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (h.pin.isNotEmpty()) Text("Password: ${h.pin}", fontSize = 24.sp, color = MaterialTheme.colorScheme.primary)
                 if (h.nameUrl.isNotEmpty()) Text("If the name does not open on a phone, use the numbers.", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {

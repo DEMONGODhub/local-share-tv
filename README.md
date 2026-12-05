@@ -13,6 +13,13 @@ Nothing is uploaded, downloaded or saved on the TV.
 
 Optional: if the phone has the LocalShare app, **Send to TV** (scan the same QR) or **Connect by address** also work, and give access to whole shared folders.
 
+## What's new in 2.68.0 (version matches the phone app)
+- Same web pages as the phone app v2.68.0: **Chess against the computer** (Easy / Medium / Hard; offline), a tabbed **Help** (press ?), viewer keys and view modes (video rotate / fit, picture zoom / rotate / flip / slideshow, Word text size), the Help layout fix, and viewer keys that no longer swallow browser shortcuts. Server code is unchanged.
+- **Share tab:** shows the Wi-Fi band and link speed ("Wi-Fi: 5 GHz · 433 Mbps link") and a note when the TV is on slow 2.4 GHz Wi-Fi. Nothing is shown on ethernet.
+- **Address:** the TV now prefers its Wi-Fi / ethernet address over any VPN or mobile-data address when it builds the QR code.
+- TV-only: the phone's focus-outline and Shared-header changes are not needed here; the TV keeps its own focus ring and Share tab.
+- Kotlin changes are not compiled by me. Please build in Android Studio.
+
 ## What's new in 2.66.0 (version now matches the phone app)
 - Same server and web pages as the phone app v2.66.0: Orb Arena, Chess, HexGL, Retro Racer and Platformer 3D as online room games, touch pads, fullscreen and per-device (TV) layout.
 - **Games library** in the Game tab: choose which games guests can open and whether each race game is online multiplayer or single-player.

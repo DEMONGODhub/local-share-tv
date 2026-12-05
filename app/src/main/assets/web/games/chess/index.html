@@ -17,7 +17,7 @@ body{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;height:100d
 #st.end{background:var(--ac);color:#111}
 #mv{background:var(--card);border-radius:12px;padding:8px 12px;overflow:auto;flex:1;min-height:60px;font-size:14px;line-height:1.7;color:#cfcfd6}
 #mv span{display:inline-block;min-width:64px}#mv em{font-style:normal;color:var(--mut);margin-right:4px}
-button{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--ac);color:#111;font-weight:800;cursor:pointer;font-size:15px}button.s{background:#26262b;color:#eee}button[disabled]{opacity:.4}
+button{min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--ac);color:#111;font-weight:800;cursor:pointer;font-size:15px}button.s{background:#26262b;color:#eee}button[disabled]{opacity:.4}select{min-height:44px;border-radius:22px;border:0;background:#26262b;color:#eee;padding:0 14px;font-size:15px;font-weight:700}#aib select{flex:0 0 auto}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
 small{color:var(--mut);font-size:11px;line-height:1.4}
 .mk-last{box-shadow:inset 0 0 0 100px rgba(245,196,0,.38)}.mk-sel{box-shadow:inset 0 0 0 100px rgba(80,160,255,.45)}.mk-chk{box-shadow:inset 0 0 0 100px rgba(235,60,60,.6)}
@@ -27,19 +27,20 @@ small{color:var(--mut);font-size:11px;line-height:1.4}
 @media (max-height:420px) and (orientation:landscape){body{grid-template-columns:minmax(0,1fr) 220px;padding:6px;gap:8px}#bd,.pp{width:min(100%,calc(100dvh - 84px))}small{display:none}}
 </style></head><body>
 <div id="main"><div class="pp" id="top"><b></b><span class="cap"></span><span class="adv"></span></div><div id="bd"></div><div class="pp" id="bot"><b></b><span class="cap"></span><span class="adv"></span></div></div>
-<div id="side"><div id="st">Connecting…</div><div id="mv"></div><div class="row"><button id="rs" class="s">Resign</button><button id="ng" class="s" hidden>New game</button></div>
-<small>Tap a piece, then a dot — or drag it. Rules: chess.js (BSD), board: chessboard.js (MIT), pieces: Colin M.L. Burnett (CC BY-SA 3.0). The first two players in the room play, others watch.</small></div>
+<div id="side"><div id="st">Connecting…</div><div id="mv"></div><div class="row" id="aib"><select id="lv" aria-label="Computer level"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option></select><button id="ai" class="s">Play the computer</button></div>
+<div class="row"><button id="rs" class="s">Resign</button><button id="ng" class="s" hidden>New game</button></div>
+<small>Tap a piece, then a dot — or drag it. Rules: chess.js (BSD), board: chessboard.js (MIT), pieces: Colin M.L. Burnett (CC BY-SA 3.0). The first two players in the room play, others watch. Playing alone? Pick a level and press "Play the computer".</small></div>
 <div id="pr"></div>
 <script src="jquery.min.js"></script><script src="chess.js"></script><script src="chessboard-1.0.0.min.js"></script>
 <script>
 "use strict";
 /* Room glue only: the host holds the game, checks every move with chess.js and tells everyone the new position. */
-var me="",host="",ps=[],G=new Chess(),S={fen:G.fen(),w:"",b:"",res:"",last:null,mv:[]},board,sel=null;
+var AI={on:false,lvl:2},SV=null,inRoom=/[?&]mp=1/.test(location.search),me="",host="",ps=[],G=new Chess(),S={fen:G.fen(),w:"",b:"",res:"",last:null,mv:[]},board,sel=null;
 var isHost=function(){return me&&me===host};
-var send=function(d,toHost){parent.postMessage({mp:"send",toHost:!!toHost,d:d},"*")};
+var send=function(d,toHost){if(!AI.on)parent.postMessage({mp:"send",toHost:!!toHost,d:d},"*")};
 var nm=function(id){var p=ps.filter(function(p){return p.id===id})[0];return p?p.n:"?"};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function publish(){S.fen=G.fen();S.mv=G.history();send({t:"s",S:S});draw()}
+function publish(){S.fen=G.fen();send({t:"s",S:S});draw();if(AI.on)setTimeout(aiTurn,60)}
 function result(){
   if(G.in_checkmate())return (G.turn()==="w"?"Black":"White")+" wins by checkmate";
   if(G.in_stalemate())return "Draw by stalemate";if(G.insufficient_material())return "Draw: not enough pieces";
@@ -82,6 +83,7 @@ function draw(){
   $("#st").text(t).toggleClass("end",!!S.res);
   var h="",mv=S.mv||[];for(var i=0;i<mv.length;i+=2)h+="<span><em>"+(i/2+1)+".</em>"+esc(mv[i])+"</span><span>"+esc(mv[i+1]||"")+"</span><br>";
   $("#mv").html(h||"<em>No moves yet</em>");var m=$("#mv")[0];m.scrollTop=m.scrollHeight;
+  $("#aib").prop("hidden",inRoom&&!AI.on&&!!S.w&&!!S.b&&!S.res); // never interrupt a live game between two players
   $("#rs").prop("disabled",!c||!!S.res||!S.w||!S.b);$("#ng").prop("hidden",!isHost()||!S.res);
   if(!G.moves({square:sel||"a1"}).length)sel=null;
   paint();
@@ -90,7 +92,7 @@ function applyMove(from,to,by,pr){ // host only
   if(S.res||!S.w||!S.b)return;
   var col=G.turn(),who=col==="w"?S.w:S.b;if(by!==who)return;
   var mv=G.move({from:from,to:to,promotion:"qrbn".indexOf(pr)>=0?pr:"q"});if(!mv)return;
-  S.last=[from,to];var r=result();if(r)S.res=r;publish();
+  S.mv=(S.mv||[]).concat(mv.san);S.last=[from,to];var r=result();if(r)S.res=r;publish();
 }
 function go(from,to,pr){
   var t=new Chess(S.fen);if(!t.move({from:from,to:to,promotion:pr||"q"}))return;
@@ -123,15 +125,81 @@ board=Chessboard("bd",{
 $("#bd").on("click","[data-square]",function(){tap($(this).attr("data-square"))});
 addEventListener("resize",function(){board.resize();paint()});addEventListener("orientationchange",function(){setTimeout(function(){board.resize();paint()},250)});
 $("#rs").on("click",function(){if(!confirm("Resign this game?"))return;if(isHost())resign(me);else send({t:"rs"},true)});
-$("#ng").on("click",function(){if(!isHost())return;var w=S.w;S.w=S.b;S.b=w;S.res="";S.last=null;G=new Chess();publish()});
+$("#ng").on("click",function(){if(!isHost())return;var w=S.w;S.w=S.b;S.b=w;S.res="";S.last=null;S.mv=[];G=new Chess();publish()});
 function resign(by){if(S.res||!S.w||!S.b)return;if(by!==S.w&&by!==S.b)return;S.res=nm(by)+" resigned — "+(by===S.w?"Black":"White")+" wins";publish()}
 addEventListener("message",function(ev){
-  var m=ev.data;if(!m||!m.mp)return;
+  var m=ev.data;if(!m||!m.mp||AI.on)return;
   if(m.mp==="room"){var was=host;me=m.me;host=m.host;ps=m.ps;
     if(isHost()){assign();publish()}else{draw();if(was!==host)send({t:"hi"},true)}}
   else if(m.mp==="msg"){var d=m.d||{};
     if(isHost()){if(d.t==="mv")applyMove(d.from,d.to,m.from,d.pr);else if(d.t==="rs")resign(m.from);else if(d.t==="hi")publish()}
     else if(d.t==="s"&&m.from===host){S=d.S;sel=null;draw()}}
 });
-parent.postMessage({mp:"ready"},"*");
+
+/* ---------- Play the computer: a small alpha-beta search over chess.js (runs here, no network) ---------- */
+var PV={p:100,n:320,b:330,r:500,q:900,k:0},PST={
+p:[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0],
+n:[-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,0,0,0,-20,-40,-30,0,10,15,15,10,0,-30,-30,5,15,20,20,15,5,-30,-30,0,15,20,20,15,0,-30,-30,5,10,15,15,10,5,-30,-40,-20,0,5,5,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50],
+b:[-20,-10,-10,-10,-10,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,10,10,5,0,-10,-10,5,5,10,10,5,5,-10,-10,0,10,10,10,10,0,-10,-10,10,10,10,10,10,10,-10,-10,5,0,0,0,0,5,-10,-20,-10,-10,-10,-10,-10,-10,-20],
+r:[0,0,0,0,0,0,0,0,5,10,10,10,10,10,10,5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,0,0,0,5,5,0,0,0],
+q:[-20,-10,-10,-5,-5,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,5,5,5,0,-10,-5,0,5,5,5,5,0,-5,0,0,5,5,5,5,0,-5,-10,5,5,5,5,5,0,-10,-10,0,5,0,0,0,0,-10,-20,-10,-10,-5,-5,-10,-10,-20],
+k:[-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-20,-30,-30,-40,-40,-30,-30,-20,-10,-20,-20,-20,-20,-20,-20,-10,20,20,0,0,0,0,20,20,20,30,10,0,0,10,30,20]},DL=0,NODES=0;
+function ev(){ // score for the side to move
+  var b=G.board(),s=0;
+  for(var r=0;r<8;r++)for(var f=0;f<8;f++){var p=b[r][f];if(!p)continue;var v=PV[p.type]+PST[p.type][p.color==="w"?r*8+f:(7-r)*8+f];s+=p.color==="w"?v:-v}
+  return G.turn()==="w"?s:-s;
+}
+function gen(){return G.moves({verbose:true}).filter(function(m){return !m.promotion||m.promotion==="q"})}
+function mv(m){return{from:m.from,to:m.to,promotion:m.promotion}}
+function ord(ms){var k=function(m){return(m.captured?10*PV[m.captured]-PV[m.piece]/10:0)+(m.promotion?800:0)};ms.sort(function(a,b){return k(b)-k(a)})}
+function qs(a,b,d){ // only captures, so a trade in progress is not misjudged
+  if(++NODES%256===0&&Date.now()>DL)throw 0;
+  var st=ev();if(st>=b||d===0)return st;if(st>a)a=st;
+  var ms=gen().filter(function(m){return m.captured});ord(ms);
+  for(var i=0;i<ms.length;i++){G.move(mv(ms[i]));var v=-qs(-b,-a,d-1);G.undo();if(v>=b)return v;if(v>a)a=v}
+  return a;
+}
+function ns(d,a,b,ply){
+  if(++NODES%256===0&&Date.now()>DL)throw 0;
+  var ms=gen();if(!ms.length)return G.in_check()?-30000+ply:0;
+  if(d===0)return qs(a,b,4);
+  ord(ms);
+  for(var i=0;i<ms.length;i++){G.move(mv(ms[i]));var v=-ns(d-1,-b,-a,ply+1);G.undo();if(v>=b)return v;if(v>a)a=v}
+  return a;
+}
+function pick(){ // best move for the side to move, or null
+  var ms=gen();if(!ms.length)return null;
+  if((AI.lvl===1&&Math.random()<.35)||(AI.lvl===2&&Math.random()<.08))return ms[Math.floor(Math.random()*ms.length)]; // easy and medium sometimes slip
+  var maxD=AI.lvl===1?1:AI.lvl===2?2:5,h=G.history().length,best=null;
+  DL=Date.now()+(AI.lvl===3?1200:400);NODES=0;ord(ms);
+  for(var d=1;d<=maxD;d++){
+    var cur=null,a=-1e9;
+    try{for(var i=0;i<ms.length;i++){G.move(mv(ms[i]));var v=-ns(d-1,-1e9,-a,1);G.undo();if(v>a||!cur){a=v;cur=ms[i]}}}
+    catch(e){while(G.history().length>h)G.undo();break} // out of time: undo the half-searched line and keep the last full depth
+    best=cur;ms.splice(ms.indexOf(cur),1);ms.unshift(cur);
+  }
+  return best||ms[0];
+}
+function aiTurn(){
+  if(!AI.on||S.res||(G.turn()==="w"?S.w:S.b)!=="cpu")return;
+  $("#st").text("Computer is thinking…");
+  setTimeout(function(){
+    if(!AI.on||S.res)return;var m=pick();if(!m)return;
+    applyMove(m.from,m.to,"cpu",m.promotion||"q");
+  },40);
+}
+function startAI(){
+  if(!AI.on)SV={G:G,S:S};
+  AI.on=true;AI.lvl=+$("#lv").val();me="you";host="you";ps=[{id:"you",n:"You"},{id:"cpu",n:"Computer"}];
+  G=new Chess();S={fen:G.fen(),w:"you",b:"cpu",res:"",last:null,mv:[]};sel=null;
+  $("#ai").text("Back to room").prop("hidden",!inRoom);publish();
+}
+function stopAI(){
+  AI.on=false;me="";host="";ps=[];if(SV){G=SV.G;S=SV.S;SV=null}sel=null;
+  $("#ai").text("Play the computer");draw();parent.postMessage({mp:"ready"},"*"); // the room answers with its current state
+}
+$("#ai").on("click",function(){if(AI.on)stopAI();else startAI()});
+$("#lv").on("change",function(){AI.lvl=+$(this).val()});
+if(!inRoom)startAI(); // opened on its own, not in a room: it is a game against the computer
+if(inRoom)parent.postMessage({mp:"ready"},"*");
 </script></body></html>
