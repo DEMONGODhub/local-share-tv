@@ -201,10 +201,13 @@ function showWs(){
 function hideWs(fromPop){
   ws.classList.add("hide");D.body.style.overflow="";
   if(active&&active.onhide)active.onhide();
-  if(pushed&&!fromPop){pushed=false;try{if(history.state&&history.state.ws)history.back()}catch(e){}}else pushed=false;
+  if(pushed&&!fromPop){pushed=false;try{if(history.state&&history.state.ws){backs++;history.back()}}catch(e){}}else pushed=false;
   renderTabs();syncMini();
 }
-addEventListener("popstate",()=>{if(pushed&&isOpen()){pushed=false;hideWs(true)}});
+let backs=0;   // our own history.back() calls still to arrive: they must not close a workspace that was reopened meanwhile
+addEventListener("popstate",()=>{
+  if(backs>0){backs--;if(pushed){try{history.pushState({ws:1},"")}catch(e){}}return}
+  if(pushed&&isOpen()){pushed=false;hideWs(true)}});
 Q("#wmin").onclick=()=>hideWs();
 Q("#wx").onclick=()=>{if(active)closeTab(active)};
 addEventListener("beforeunload",ev=>{if(slots.some(t=>t&&t.dirty)){ev.preventDefault();ev.returnValue=""}});
@@ -759,6 +762,7 @@ addEventListener("keydown",ev=>{
   if(ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&/^[1-3]$/.test(ev.key)&&+ev.key<=NS){ev.preventDefault();switchTo(+ev.key-1);return}
   if(!isOpen())return;
   if(ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&active&&(ev.key==="w"||ev.key==="W")){ev.preventDefault();closeTab(active);return}
+  if(ev.key==="Escape"&&active&&active.k==="panel"&&ev.target.matches&&ev.target.matches("input,textarea,select,[contenteditable]")){ev.stopPropagation();ev.target.blur();return}   // Esc in the chat box only leaves the box
   if(ev.key==="Escape"&&!(ev.target.closest&&ev.target.closest(".CodeMirror-dialog"))&&!D.fullscreenElement){ev.preventDefault();ev.stopPropagation();hideWs();return}
   if(active&&active.key2&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey)active.key2(ev); // browser shortcuts (Ctrl+R, Ctrl+0, Ctrl++ ...) must reach the browser
   if((ev.ctrlKey||ev.metaKey)&&ev.key==="w"&&active){ev.preventDefault();closeTab(active)}
