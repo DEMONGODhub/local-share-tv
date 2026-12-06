@@ -52,9 +52,10 @@ function accent(h){ // the host's chosen colour: buttons, logo, highlights (neve
   const f=document.querySelector('link[rel=icon]');if(f)f.href=f.href.replace(/fill=%22%23[0-9a-fA-F]{6}%22/,"fill=%22%23"+h.slice(1)+"%22");
   try{localStorage.setItem("ls_ac",h)}catch(e){}
 }
-function theme(s){ // the host's whole-app theme: background, surfaces, outline and text tones (empty = default onyx)
-  const r=document.documentElement.style,k=["--bg","--surface","--surface2","--outline","--text","--muted"],v=/^(#[0-9a-f]{6},){5}#[0-9a-f]{6}$/i.test(s||"")?s.split(","):null;
+function theme(s){ // the host's whole-app theme: tones (background, surface, surface 2, outline, text, muted) and a picture name (empty = default onyx)
+  const d=document.documentElement,r=d.style,k=["--bg","--surface","--surface2","--outline","--text","--muted"],ok=/^(#[0-9a-f]{6},){5}#[0-9a-f]{6}(,[a-z]+)?$/i.test(s||""),v=ok?s.split(","):null;
   k.forEach((n,i)=>v?r.setProperty(n,v[i]):r.removeProperty(n));if(v)r.setProperty("--line",v[3]);else r.removeProperty("--line");
+  if(v&&v[6]){const c=parseInt(v[0].slice(1),16),g="rgba("+(c>>16)+","+(c>>8&255)+","+(c&255)+",.5)";r.setProperty("--bgimg","linear-gradient("+g+","+g+"),url(/static/th-"+v[6]+".jpg)");d.dataset.th=v[6]}else{r.removeProperty("--bgimg");delete d.dataset.th}
   try{localStorage.setItem("ls_th",v?s:"")}catch(e){}
 }
 try{accent(localStorage.getItem("ls_ac"));theme(localStorage.getItem("ls_th"))}catch(e){}
