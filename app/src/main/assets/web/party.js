@@ -48,7 +48,7 @@ function build(){
  addEventListener("keydown",e=>{if(!A.on)return;if(e.key==="Escape")close();if(A.g&&A.g.key)A.g.key(e)});
 }
 function open(){build();A.on=true;root.classList.remove("hide");menu()}
-window.arcOpen=open;
+window.arcOpen=open;window.arcClose=()=>close();
 function close(){leaveGame();A.on=false;if(root)root.classList.add("hide")}
 const lst=k=>((INFO&&INFO[k])||"").split(",");
 function menu(){
@@ -56,7 +56,7 @@ function menu(){
  const code=el("input");code.placeholder="Room code (optional, same code = same room)";code.maxLength=8;code.setAttribute("aria-label","Room code");code.value=localStorage.getItem("ls_room")||"";
  if(typeof window.gameOpen==="function"&&INFO&&INFO.gameEnabled){
   const h=el("button","hero",'<span>🔮</span><div><b>Orb Arena</b><small>The main game · everyone on this Wi-Fi in one big arena</small></div>');
-  h.onclick=()=>{close();window.gameOpen()};body.append(h)}
+  h.onclick=()=>{if(window.WS&&WS.panel&&WS.panel("game"))return;close();window.gameOpen()};body.append(h)}
  body.append(code,el("div","msg","Pick a game. Everyone who picks the same game and room code plays together."));
  const sect=(t,c)=>{const l=GAMES.filter(g=>g.c===c&&!lst("gamesOff").includes(g.id));if(!l.length)return;body.append(el("h4","sec",t));const grid=el("div","gg");body.append(grid);
   l.forEach(g=>{const b=el("button","gc",`<div class="ic">${g.ic}</div><div class="tx"><b>${esc(g.n)}</b><small>${esc(g.u&&lst("gamesSolo").includes(g.id)?"Single-player (host turned multiplayer off)":g.d)}</small></div>`);

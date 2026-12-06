@@ -239,6 +239,7 @@ let bypass=false;
 const PANELS={
   chat:{sel:"#chat",title:"Chat",btn:"#chb",close:"#chx"},
   send:{sel:"#snd",title:"Control Room",btn:"#snb",close:"#sdx"},
+  arc:{sel:"#arc",title:"Games",open:()=>window.arcOpen&&window.arcOpen(),shut:()=>window.arcClose&&window.arcClose()},
   game:{sel:"#game",title:"Orb Arena",open:()=>window.gameOpen&&window.gameOpen(),shut:()=>window.gameClose&&window.gameClose()},
   help:{title:"Help"}
 };
@@ -275,8 +276,8 @@ function openPanel(name){
   if(name==="game")setTimeout(()=>dispatchEvent(new Event("resize")),60);
   return true;
 }
-const PB={chb:"chat",snb:"send",help:"help",fab:"game"};
-document.addEventListener("click",e=>{if(bypass||locked)return;const b=e.target.closest&&e.target.closest("#chb,#snb,#help,#fab");if(!b||!PB[b.id])return;e.stopImmediatePropagation();if(b.id==="fab"&&window.arcOpen){e.preventDefault();window.arcOpen();return}e.preventDefault();openPanel(PB[b.id])},true);
+const PB={chb:"chat",snb:"send",help:"help",fab:"game",arcfab:"arc"};
+document.addEventListener("click",e=>{if(bypass||locked)return;const b=e.target.closest&&e.target.closest("#chb,#snb,#help,#fab,#arcfab");if(!b||!PB[b.id])return;e.stopImmediatePropagation();if(b.id==="fab"&&window.arcOpen){e.preventDefault();openPanel("arc");return}e.preventDefault();openPanel(PB[b.id])},true);
 
 /* ---------- music engine ---------- */
 const A=new Audio();A.preload="metadata";
