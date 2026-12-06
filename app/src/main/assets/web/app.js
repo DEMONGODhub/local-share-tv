@@ -53,9 +53,13 @@ function accent(h){ // the host's chosen colour: buttons, logo, highlights (neve
   try{localStorage.setItem("ls_ac",h)}catch(e){}
 }
 function theme(s){ // the host's whole-app theme: tones (background, surface, surface 2, outline, text, muted) and a picture name (empty = default onyx)
-  const d=document.documentElement,r=d.style,k=["--bg","--surface","--surface2","--outline","--text","--muted"],ok=/^(#[0-9a-f]{6},){5}#[0-9a-f]{6}(,[a-z]+)?$/i.test(s||""),v=ok?s.split(","):null;
+  const d=document.documentElement,r=d.style,k=["--bg","--surface","--surface2","--outline","--text","--muted"],ok=/^(#[0-9a-f]{6},){5}#[0-9a-f]{6}(,[a-z]+(,[gp],\d{1,3},\d{1,3},[0-9a-f]{6})?)?$/i.test(s||""),v=ok?s.split(","):null;
   k.forEach((n,i)=>v?r.setProperty(n,v[i]):r.removeProperty(n));if(v)r.setProperty("--line",v[3]);else r.removeProperty("--line");
-  if(v&&v[6]){const c=parseInt(v[0].slice(1),16),g="rgba("+(c>>16)+","+(c>>8&255)+","+(c&255)+",.5)";r.setProperty("--bgimg","linear-gradient("+g+","+g+"),url(/static/th-"+v[6]+".jpg)");d.dataset.th=v[6]}else{r.removeProperty("--bgimg");delete d.dataset.th}
+  if(v&&v[6]){
+    const h=s=>[parseInt(s.slice(1,3),16),parseInt(s.slice(3,5),16),parseInt(s.slice(5,7),16)],g=v[7]==="g",dir=v[8]===undefined?135:+v[8],k=(v[9]===undefined?50:+v[9])/100,bg=h(v[0]);
+    if(g){const cs=[v[0],v[1],v[2],v[3],"#"+(v[10]||"FFD60A")].map(x=>{const c=h(x);return "rgb("+c.map((n,i)=>Math.round(bg[i]+(n-bg[i])*k)).join(",")+")"});r.setProperty("--bgimg","linear-gradient("+(dir+90)+"deg,"+cs.join(",")+")")}
+    else{const a="rgba("+bg.join(",")+","+(.85-.7*k).toFixed(2)+")";r.setProperty("--bgimg","linear-gradient("+a+","+a+"),url(/static/th-"+v[6]+".jpg)")}
+    d.dataset.th=v[6]}else{r.removeProperty("--bgimg");delete d.dataset.th}
   try{localStorage.setItem("ls_th",v?s:"")}catch(e){}
 }
 try{accent(localStorage.getItem("ls_ac"));theme(localStorage.getItem("ls_th"))}catch(e){}
