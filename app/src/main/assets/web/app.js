@@ -52,7 +52,12 @@ function accent(h){ // the host's chosen colour: buttons, logo, highlights (neve
   const f=document.querySelector('link[rel=icon]');if(f)f.href=f.href.replace(/fill=%22%23[0-9a-fA-F]{6}%22/,"fill=%22%23"+h.slice(1)+"%22");
   try{localStorage.setItem("ls_ac",h)}catch(e){}
 }
-try{accent(localStorage.getItem("ls_ac"))}catch(e){}
+function theme(s){ // the host's whole-app theme: background, surfaces, outline and text tones (empty = default onyx)
+  const r=document.documentElement.style,k=["--bg","--surface","--surface2","--outline","--text","--muted"],v=/^(#[0-9a-f]{6},){5}#[0-9a-f]{6}$/i.test(s||"")?s.split(","):null;
+  k.forEach((n,i)=>v?r.setProperty(n,v[i]):r.removeProperty(n));if(v)r.setProperty("--line",v[3]);else r.removeProperty("--line");
+  try{localStorage.setItem("ls_th",v?s:"")}catch(e){}
+}
+try{accent(localStorage.getItem("ls_ac"));theme(localStorage.getItem("ls_th"))}catch(e){}
 let ME={name:"",host:false,mgr:false},INFO={},view=store.get("ls_view")||"grid",entries=[],cur="",pinger=0,firstLoad=true;
 
 async function J(u,opt){
@@ -89,7 +94,7 @@ async function boot(){
     await J("/api/login",{method:"POST",body:new URLSearchParams({hostToken:t,name:"Host",device:"host"})});
   }
   const r=await J("/api/info");if(!r.ok){$("#boot").textContent="Could not reach the host. Check your Wi-Fi and reload.";return}
-  INFO=r.d;accent(INFO.ac);
+  INFO=r.d;accent(INFO.ac);theme(INFO.th);
   if(!INFO.authed){if(INV){const v=await J("/api/invite?t="+encodeURIComponent(INV));INFO.invOk=!!(v.ok&&v.d.valid)}return showLogin()}
   ME={name:INFO.name,host:INFO.host,mgr:!!INFO.manager};
   if(INFO.pending)return waitIn();
@@ -185,7 +190,7 @@ function waitIn(){
   show("wait");clearInterval(pinger);clearTimeout(wt);
   const tick=async()=>{
     const r=await J("/api/info");if(!r.ok){wt=setTimeout(tick,3000);return}
-    INFO=r.d;accent(INFO.ac);
+    INFO=r.d;accent(INFO.ac);theme(INFO.th);
     if(!INFO.authed){ME.name="";return showLogin("The host did not let you in.")}
     if(!INFO.pending){return boot()}
     wt=setTimeout(tick,2000);
@@ -388,7 +393,7 @@ async function ping(){
   if(r.status===429)return showLogin("The room is full right now. Try again soon.");
   if(r.ok&&r.d.go!==!!INFO.gameOnly){location.reload();return}
   if(r.ok&&r.d.fv!==undefined){if(fvSeen!==null&&r.d.fv!==fvSeen&&!SEL&&typeof cur==="string")go(cur);fvSeen=r.d.fv} // files changed by someone else: refresh the list
-  if(r.ok){liveBtn(!!r.d.live);remBtn(!!r.d.tv);ME.mgr=!!r.d.mgr&&!ME.host;accent(r.d.ac);if(r.d.hp!==INFO.hostPic||r.d.hn!==INFO.hostName){INFO.hostPic=r.d.hp;INFO.hostName=r.d.hn;hostChip()}}
+  if(r.ok){liveBtn(!!r.d.live);remBtn(!!r.d.tv);ME.mgr=!!r.d.mgr&&!ME.host;accent(r.d.ac);theme(r.d.th);if(r.d.hp!==INFO.hostPic||r.d.hn!==INFO.hostName){INFO.hostPic=r.d.hp;INFO.hostName=r.d.hn;hostChip()}}
   if(r.ok&&(r.d.up!==INFO.canUpload||r.d.del!==INFO.canDelete||r.d.ren!==INFO.canRename||r.d.edt!==INFO.canEdit||r.d.mov!==INFO.canMove)){INFO.canUpload=r.d.up;INFO.canDelete=r.d.del;INFO.canRename=r.d.ren;INFO.canEdit=r.d.edt;INFO.canMove=r.d.mov;toolbar()}
 }
 $("#lo").onclick=async()=>{INV="";try{sessionStorage.removeItem("ls_inv")}catch(e){}await J("/api/logout",{method:"POST"});ME.name="";const r=await J("/api/info");INFO=r.d||{};showLogin()};
