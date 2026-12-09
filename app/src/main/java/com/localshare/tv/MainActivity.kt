@@ -64,16 +64,6 @@ private fun App(vm: TvViewModel) {
     val st by vm.state.collectAsStateWithLifecycle()
     val api = vm.api
     BackHandler(enabled = st.web != null || st.screen || st.pdf != null || st.video != null || st.photos != null || st.phone != null || st.relay || st.asking != null) { vm.back() }
-    val hs by vm.host.state.collectAsStateWithLifecycle()
-    hs.offers.firstOrNull()?.let { o ->
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { vm.host.answer(o.id, false) },
-            title = { androidx.compose.material3.Text("${o.from} wants to send ${o.count} ${if (o.count == 1) "file" else "files"}") },
-            text = { androidx.compose.material3.Text("${android.text.format.Formatter.formatShortFileSize(androidx.compose.ui.platform.LocalContext.current, o.bytes)}. Saved in the first folder you share.") },
-            confirmButton = { androidx.compose.material3.TextButton({ vm.host.answer(o.id, true) }) { androidx.compose.material3.Text("Accept") } },
-            dismissButton = { androidx.compose.material3.TextButton({ vm.host.answer(o.id, false) }) { androidx.compose.material3.Text("Decline") } },
-        )
-    }
     val v = st.video
     val ph = st.photos
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -84,7 +74,7 @@ private fun App(vm: TvViewModel) {
             st.video != null -> PlayerScreen(api, st.video!!, vm.store) { vm.back() }
             st.photos != null -> PhotoScreen(api, st.photos!!)
             st.relay || (api != null && st.phone != null) -> BrowseScreen(st, api, vm)
-            else -> Shell(st, vm)
+            else -> HomeScreen(st, vm)
         }
     }
 }

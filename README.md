@@ -11,21 +11,15 @@ Nothing is uploaded, downloaded or saved on the TV.
 4. They appear on the TV as folders. Pick a video: the TV asks the phone page for the bytes it needs (range requests, 1 MiB chunks with read-ahead), so seeking works. Resume, playlists and a photo slideshow are built in.
 5. Keep the phone page open while watching (it keeps the screen awake). Tap **Stop sharing** or close it to disconnect.
 
-Optional: if the phone has the LocalShare app, **Send to TV** (scan the same QR) or **Connect by address** also work, and give access to whole shared folders.
+Optional: if the phone has the LocalShare app, **Send to TV** (scan the same QR) or **Connect by address** also work, and give access to whole shared folders. The TV can also open that phone's page (the TV layout) inside this app.
 
-## What's new in 2.68.0 (version matches the phone app)
-- Same web pages as the phone app v2.68.0: **Chess against the computer** (Easy / Medium / Hard; offline), a tabbed **Help** (press ?), viewer keys and view modes (video rotate / fit, picture zoom / rotate / flip / slideshow, Word text size), the Help layout fix, and viewer keys that no longer swallow browser shortcuts. Server code is unchanged.
-- **Share tab:** shows the Wi-Fi band and link speed ("Wi-Fi: 5 GHz · 433 Mbps link") and a note when the TV is on slow 2.4 GHz Wi-Fi. Nothing is shown on ethernet.
-- **Address:** the TV now prefers its Wi-Fi / ethernet address over any VPN or mobile-data address when it builds the QR code.
-- TV-only: the phone's focus-outline and Shared-header changes are not needed here; the TV keeps its own focus ring and Share tab.
+## What's new in 3.0.0: back to a receiver
+LocalShare TV is the **receiving end** again. The TV never hosts anything: all the work (reading the files, serving the page) happens on the sending device, and the TV only shows and plays what arrives.
+- **Removed:** the Share, Devices, Game and Activity tabs, the Games library, the hosted guest website and the Settings tab, plus the storage permissions that hosting needed. The app is much smaller (the bundled web pages and games are gone).
+- **Kept:** the QR code and sender page, nearby LocalShare phones, the video/music/photo/PDF players, watching a phone's screen, resume and playlists.
+- **Added:** the home screen shows the TV's Wi-Fi band and link speed, with a note when it is on slow 2.4 GHz.
+- **No TV app? Use the web instead.** On a TV that does not have this app, open the TV's own browser and go to `http://<phone-address>:8080/tv` (shown in the phone's LocalShare app under Sharing). The phone hosts the page and the TV only plays it.
 - Kotlin changes are not compiled by me. Please build in Android Studio.
-
-## What's new in 2.66.0 (version now matches the phone app)
-- Same server and web pages as the phone app v2.66.0: Orb Arena, Chess, HexGL, Retro Racer and Platformer 3D as online room games, touch pads, fullscreen and per-device (TV) layout.
-- **Games library** in the Game tab: choose which games guests can open and whether each race game is online multiplayer or single-player.
-- The built-in browser opens the guest page in its TV layout (`?tv=1`).
-- Bundled games keep their licences, see `app/src/main/assets/web/games/CREDITS.md`.
-- Kotlin changes here are not compiled by me; build once and check the Game tab.
 
 ## What's new in 1.1
 - Same onyx and yellow look as the phone app.

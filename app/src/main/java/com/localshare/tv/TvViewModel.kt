@@ -83,22 +83,12 @@ class TvViewModel(app: Application) : AndroidViewModel(app), TvActions {
         discovery.start()
     }
 
-    val host = HostController(app, store)
-    fun localIpOrNull() = localIp()
-
-    init { if (host.state.value.autoHost) host.start(localIp()) }
-
     override fun openWeb() {
         val p = _state.value.phone ?: return
         val a = api ?: return
         _state.update { it.copy(web = WebTarget(p.url.trimEnd('/') + "/", a.sessionCookie(), p.name)) }
     }
-    /** Opens this TV's own page: "" = files, chat and Arcade; "play" = straight into Orb Arena; "obs" = watch it. */
-    fun openHostWeb(mode: String = "") {
-        val h = host.state.value
-        if (h.running) _state.update { it.copy(web = WebTarget("http://127.0.0.1:${h.port}/#ht=${h.token}" + if (mode.isEmpty()) "" else "&g=$mode", "", "This TV")) }
-    }
-    override fun setAccent(c: Int) { store.accent = c; host.setAccent(c); _state.update { it.copy(accent = c) } }
+    override fun setAccent(c: Int) { store.accent = c; _state.update { it.copy(accent = c) } }
 
     private fun localIp(): String? = try {
         Collections.list(NetworkInterface.getNetworkInterfaces())
@@ -370,7 +360,6 @@ class TvViewModel(app: Application) : AndroidViewModel(app), TvActions {
         liveJob?.cancel()
         remoteJob?.cancel()
         server?.stop()
-        host.stop()
         discovery.stop()
     }
 }

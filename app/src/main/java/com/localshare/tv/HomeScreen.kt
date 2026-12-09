@@ -23,6 +23,7 @@ import com.localshare.tv.ui.QrCode
 
 @Composable
 fun HomeScreen(st: UiState, actions: TvActions) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val first = remember { FocusRequester() }
     var manual by remember { mutableStateOf(false) }
     val hasList = st.devices.isNotEmpty() || st.phones.isNotEmpty() || st.nearby.isNotEmpty()
@@ -47,6 +48,8 @@ fun HomeScreen(st: UiState, actions: TvActions) {
                         Step("1", "Open your phone camera")
                         Step("2", "Scan this code and tap the link")
                         Step("3", "Pick files. They play here")
+                        val band = remember(st.pairUrl) { wifiBand(ctx) }
+                        if (band.isNotEmpty()) Text("Wi-Fi: $band" + if (band.startsWith("2.4")) ". 2.4 GHz is slow, use 5 GHz or a cable for big videos." else "", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             } else Text(st.message ?: "Getting ready…", fontSize = 20.sp, color = MaterialTheme.colorScheme.error)
