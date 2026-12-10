@@ -78,3 +78,10 @@ fun QrCode(content: String, size: Dp, description: String, modifier: Modifier = 
         }
     }
 }
+
+/** A new screen fades in and settles from 97% size (220 ms), so moving between screens feels continuous. */
+fun Modifier.enter(): Modifier = androidx.compose.ui.composed {
+    val a = remember { androidx.compose.animation.core.Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { a.animateTo(1f, androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+    graphicsLayer { alpha = a.value; val z = 0.97f + 0.03f * a.value; scaleX = z; scaleY = z }
+}

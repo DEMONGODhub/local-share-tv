@@ -13,6 +13,9 @@ Nothing is uploaded, downloaded or saved on the TV.
 
 Optional: if the phone has the LocalShare app, **Send to TV** (scan the same QR) or **Connect by address** also work, and give access to whole shared folders. The TV can also open that phone's page (the TV layout) inside this app.
 
+## 3.0.1
+Screens fade in and settle (220 ms) when you move between them.
+
 ## What's new in 3.0.0: back to a receiver
 LocalShare TV is the **receiving end** again. The TV never hosts anything: all the work (reading the files, serving the page) happens on the sending device, and the TV only shows and plays what arrives.
 - **Removed:** the Share, Devices, Game and Activity tabs, the Games library, the hosted guest website and the Settings tab, plus the storage permissions that hosting needed. The app is much smaller (the bundled web pages and games are gone).

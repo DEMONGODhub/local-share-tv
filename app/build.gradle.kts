@@ -12,8 +12,8 @@ android {
         applicationId = "com.localshare.tv"
         minSdk = 21            // Android TV 5.0+ and every Fire TV with Fire OS 5+
         targetSdk = 35
-        versionCode = 11
-        versionName = "3.0.0"
+        versionCode = 12
+        versionName = "3.0.1"
     }
 
     buildTypes {

@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.localshare.tv.ui.TvTheme
+import com.localshare.tv.ui.enter
 
 class MainActivity : ComponentActivity() {
     private val vm: TvViewModel by viewModels()
@@ -66,7 +67,9 @@ private fun App(vm: TvViewModel) {
     BackHandler(enabled = st.web != null || st.screen || st.pdf != null || st.video != null || st.photos != null || st.phone != null || st.relay || st.asking != null) { vm.back() }
     val v = st.video
     val ph = st.photos
+    val which = when { st.web != null -> 1; st.screen && api != null -> 2; st.pdf != null -> 3; st.video != null -> 4; st.photos != null -> 5; st.relay || (api != null && st.phone != null) -> 6; else -> 0 }
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+      androidx.compose.runtime.key(which) { Box(Modifier.fillMaxSize().enter()) {
         when {
             st.web != null -> WebScreen(st.web!!) { vm.back() }
             st.screen && api != null -> ScreenScreen(api) { vm.back() }
@@ -76,5 +79,6 @@ private fun App(vm: TvViewModel) {
             st.relay || (api != null && st.phone != null) -> BrowseScreen(st, api, vm)
             else -> HomeScreen(st, vm)
         }
+      } }
     }
 }
